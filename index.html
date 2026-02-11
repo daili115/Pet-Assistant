@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#ff6a3d" />
+  <title>逗狗与鹦鹉互动</title>
+  <style>
+    :root {
+      --bg1: #f6f1e7;
+      --bg2: #e7efe9;
+      --ink: #1e1e1e;
+      --accent: #ff6a3d;
+      --accent-2: #2e7d6b;
+      --card: rgba(255, 255, 255, 0.8);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif;
+      color: var(--ink);
+      background: radial-gradient(1200px 600px at 10% 10%, #fff7e0, transparent 60%),
+                  radial-gradient(900px 500px at 90% 20%, #e6fffb, transparent 60%),
+                  linear-gradient(160deg, var(--bg1), var(--bg2));
+      min-height: 100vh;
+    }
+    header {
+      padding: 20px 16px 0 16px;
+      text-align: center;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(22px, 4vw, 34px);
+      letter-spacing: 1px;
+    }
+    .sub {
+      margin: 6px 0 0;
+      font-size: clamp(12px, 2.5vw, 14px);
+      opacity: 0.75;
+    }
+    .wrap {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding: 16px;
+      max-width: 980px;
+      margin: 0 auto 40px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(0,0,0,0.08);
+      border-radius: 16px;
+      padding: 14px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .controls .install {
+      grid-column: 1 / -1;
+      background: #1b1b1b;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      display: none;
+    }
+    .controls button {
+      padding: 12px 10px;
+      font-size: 16px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(255, 106, 61, 0.3);
+      cursor: pointer;
+    }
+    .controls button.secondary {
+      background: var(--accent-2);
+      box-shadow: 0 8px 20px rgba(46, 125, 107, 0.25);
+    }
+    .toggles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    .toggles label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .audio-upload {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      font-size: 14px;
+    }
+    .audio-upload input[type="file"] {
+      width: 100%;
+    }
+    .audio-name {
+      font-size: 12px;
+      opacity: 0.7;
+    }
+    .audio-presets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .audio-presets button {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(0,0,0,0.1);
+      background: #fff;
+      cursor: pointer;
+    }
+    .audio-presets button.active {
+      border-color: var(--accent);
+      box-shadow: 0 6px 14px rgba(255, 106, 61, 0.25);
+    }
+    .video-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid rgba(0,0,0,0.08);
+      background: #111;
+    }
+    .video-wrap.detected {
+      animation: pulse 0.6s ease-out;
+      box-shadow: 0 0 0 3px rgba(255, 106, 61, 0.6), 0 0 22px rgba(255, 106, 61, 0.5);
+    }
+    video {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.85), rgba(255,255,255,0.05));
+    }
+    .overlay.flash {
+      animation: flash 0.35s ease-out;
+    }
+    @keyframes flash {
+      0% { opacity: 0; }
+      30% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.01); }
+      100% { transform: scale(1); }
+    }
+    .status {
+      font-size: 13px;
+      opacity: 0.8;
+      margin-top: 8px;
+    }
+    .detect-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(46, 125, 107, 0.15);
+      color: #1b5e52;
+      margin-left: 6px;
+      transform: translateY(-2px);
+    }
+    .detect-badge.hot {
+      background: rgba(255, 106, 61, 0.2);
+      color: #b13b16;
+      animation: badge 0.6s ease-out;
+    }
+    @keyframes badge {
+      0% { transform: translateY(-2px) scale(0.95); }
+      60% { transform: translateY(-2px) scale(1.05); }
+      100% { transform: translateY(-2px) scale(1); }
+    }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .gallery img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+    .hint {
+      font-size: 12px;
+      opacity: 0.7;
+      margin-top: 6px;
+    }
+    @media (max-width: 700px) {
+      .controls, .toggles { grid-template-columns: 1fr; }
+      .gallery { grid-template-columns: 1fr 1fr; }
+      .gallery img { height: 150px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>逗狗与鹦鹉互动台</h1>
+    <div class="sub">检测到宠物后自动发声或闪光（手机端友好）</div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="controls">
+        <button id="startBtn">开始识别</button>
+        <button id="stopBtn" class="secondary">停止</button>
+        <button id="installBtn" class="install">安装到手机</button>
+      </div>
+      <div class="toggles">
+        <label><input id="audioToggle" type="checkbox" checked>启用音效</label>
+        <label><input id="flashToggle" type="checkbox" checked>启用闪光</label>
+        <label><input id="soundDetectToggle" type="checkbox" checked>启用声音触发</label>
+      </div>
+      <div class="audio-upload">
+        <label>自定义音频：<input id="audioFile" type="file" accept="audio/*" /></label>
+        <div class="audio-name" id="audioName">未选择音频，默认哔声</div>
+        <div class="audio-presets">
+          <button id="presetBird" type="button">鸟叫预设</button>
+          <button id="presetDog" type="button">狗叫预设</button>
+        </div>
+        <label>音量：<input id="audioVolume" type="range" min="0" max="1" step="0.01" value="0.6" /></label>
+        <label>声音灵敏度：<input id="soundSensitivity" type="range" min="0.8" max="2.8" step="0.1" value="2.2" /></label>
+        <div class="audio-name" id="soundSensitivityText">当前灵敏度：中（推荐）</div>
+        <button id="previewBtn" class="secondary" type="button">试听音效</button>
+      </div>
+      <div class="status" id="status">等待启动…</div>
+      <div class="hint">提示：需要允许相机和麦克风权限；检测画面或叫声/说话声都可触发互动。</div>
+    </section>
+
+    <section class="card">
+      <div class="video-wrap">
+        <video id="video" autoplay playsinline muted></video>
+        <div id="flash" class="overlay"></div>
+      </div>
+      <div class="status" id="detect">未检测</div>
+    </section>
+
+    <section class="card">
+      <div class="status">我的小伙伴</div>
+      <div class="gallery">
+        <img src="/IMG_20260211_120224.jpg" alt="鹦鹉1" />
+        <img src="/IMG_20260211_125924.jpg" alt="鹦鹉2" />
+        <img src="/IMG_20260211_125933.jpg" alt="狗狗" />
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.2"></script>
+  <script>
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const installBtn = document.getElementById('installBtn');
+    const statusEl = document.getElementById('status');
+    const detectEl = document.getElementById('detect');
+    const video = document.getElementById('video');
+    const flash = document.getElementById('flash');
+    const videoWrap = document.querySelector('.video-wrap');
+    const audioToggle = document.getElementById('audioToggle');
+    const flashToggle = document.getElementById('flashToggle');
+    const soundDetectToggle = document.getElementById('soundDetectToggle');
+    const audioFile = document.getElementById('audioFile');
+    const audioName = document.getElementById('audioName');
+    const audioVolume = document.getElementById('audioVolume');
+    const soundSensitivity = document.getElementById('soundSensitivity');
+    const soundSensitivityText = document.getElementById('soundSensitivityText');
+    const previewBtn = document.getElementById('previewBtn');
+    const presetBird = document.getElementById('presetBird');
+    const presetDog = document.getElementById('presetDog');
+
+    let model = null;
+    let running = false;
+    let stream = null;
+    let audioCtx = null;
+    let audioEl = null;
+    let oscVolume = 0.6;
+    let presetMode = 'none';
+    let lastTrigger = 0;
+    const cooldownMs = 1500;
+    let deferredPrompt = null;
+    let detectRafId = null;
+    let customAudioUrl = '';
+    let micStream = null;
+    let micSource = null;
+    let micAnalyser = null;
+    let micTimeData = null;
+    let micFreqData = null;
+    let micReady = false;
+    let ambientRms = 0.02;
+    let ignoreSoundUntil = 0;
+    const sensitivityStorageKey = 'petplay_sound_sensitivity';
+    let sensitivityFactor = 2.2;
+
+    function setStatus(text) { statusEl.textContent = text; }
+    function setDetect(text) { detectEl.textContent = text; }
+
+    function sensitivityLabel(value) {
+      if (value <= 1.4) return '高';
+      if (value <= 2.2) return '中（推荐）';
+      return '低';
+    }
+
+    function applySensitivity(value, shouldSave) {
+      sensitivityFactor = Number(value);
+      if (soundSensitivity) {
+        soundSensitivity.value = sensitivityFactor.toFixed(1);
+      }
+      if (soundSensitivityText) {
+        soundSensitivityText.textContent = `当前灵敏度：${sensitivityLabel(sensitivityFactor)}`;
+      }
+      if (shouldSave) {
+        localStorage.setItem(sensitivityStorageKey, sensitivityFactor.toFixed(1));
+      }
+    }
+
+    async function initAudio() {
+      if (audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      audioEl = new Audio();
+      audioEl.preload = 'auto';
+    }
+
+    function playChirp() {
+      if (!audioCtx || audioToggle.checked === false) return;
+      ignoreSoundUntil = Date.now() + 500;
+      if (audioEl && audioEl.src) {
+        audioEl.currentTime = 0;
+        audioEl.volume = oscVolume;
+        audioEl.play().catch(() => {
+          // fallback to oscillator
+        });
+        return;
+      }
+      if (presetMode === 'bird') {
+        playBirdPreset();
+        return;
+      }
+      if (presetMode === 'dog') {
+        playDogPreset();
+        return;
+      }
+      const now = audioCtx.currentTime;
+      const o1 = audioCtx.createOscillator();
+      const g1 = audioCtx.createGain();
+      o1.type = 'sine';
+      o1.frequency.setValueAtTime(880, now);
+      o1.frequency.exponentialRampToValueAtTime(1320, now + 0.12);
+      g1.gain.setValueAtTime(0.001, now);
+      g1.gain.exponentialRampToValueAtTime(0.2 * oscVolume + 0.001, now + 0.02);
+      g1.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      o1.connect(g1).connect(audioCtx.destination);
+      o1.start(now);
+      o1.stop(now + 0.2);
+    }
+
+    function playBirdPreset() {
+      const now = audioCtx.currentTime;
+      const chirps = [
+        [1600, 2400, 0.08],
+        [2100, 3200, 0.07],
+        [1700, 2800, 0.09]
+      ];
+      chirps.forEach((part, idx) => {
+        const start = now + idx * 0.1;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(part[0], start);
+        osc.frequency.exponentialRampToValueAtTime(part[1], start + part[2]);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.14 * oscVolume + 0.001, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + part[2] + 0.02);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + part[2] + 0.03);
+      });
+    }
+
+    function playDogPreset() {
+      const now = audioCtx.currentTime;
+      const barkAt = (start) => {
+        const tone = audioCtx.createOscillator();
+        const toneGain = audioCtx.createGain();
+        tone.type = 'sawtooth';
+        tone.frequency.setValueAtTime(220, start);
+        tone.frequency.exponentialRampToValueAtTime(130, start + 0.14);
+        toneGain.gain.setValueAtTime(0.001, start);
+        toneGain.gain.exponentialRampToValueAtTime(0.2 * oscVolume + 0.001, start + 0.02);
+        toneGain.gain.exponentialRampToValueAtTime(0.001, start + 0.16);
+        tone.connect(toneGain).connect(audioCtx.destination);
+        tone.start(start);
+        tone.stop(start + 0.18);
+
+        const noise = audioCtx.createBufferSource();
+        const buffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.18, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < data.length; i += 1) {
+          data[i] = (Math.random() * 2 - 1) * 0.5;
+        }
+        noise.buffer = buffer;
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 650;
+        bp.Q.value = 0.8;
+        const noiseGain = audioCtx.createGain();
+        noiseGain.gain.setValueAtTime(0.001, start);
+        noiseGain.gain.exponentialRampToValueAtTime(0.12 * oscVolume + 0.001, start + 0.01);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, start + 0.15);
+        noise.connect(bp).connect(noiseGain).connect(audioCtx.destination);
+        noise.start(start);
+        noise.stop(start + 0.17);
+      };
+      barkAt(now);
+      barkAt(now + 0.2);
+    }
+
+    function flashOnce() {
+      if (!flashToggle.checked) return;
+      flash.classList.remove('flash');
+      void flash.offsetWidth;
+      flash.classList.add('flash');
+    }
+
+    async function setupCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('当前浏览器不支持相机能力');
+      }
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' },
+        audio: false
+      });
+      video.srcObject = stream;
+      return new Promise(resolve => {
+        video.onloadedmetadata = () => resolve();
+      });
+    }
+
+    async function setupMicInput() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('当前浏览器不支持麦克风能力');
+      }
+      if (!audioCtx) {
+        await initAudio();
+      }
+      if (micStream) return;
+      micStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true
+        },
+        video: false
+      });
+      micSource = audioCtx.createMediaStreamSource(micStream);
+      micAnalyser = audioCtx.createAnalyser();
+      micAnalyser.fftSize = 2048;
+      micAnalyser.smoothingTimeConstant = 0.65;
+      micTimeData = new Uint8Array(micAnalyser.fftSize);
+      micFreqData = new Uint8Array(micAnalyser.frequencyBinCount);
+      micSource.connect(micAnalyser);
+      micReady = true;
+    }
+
+    function analyzeVoiceKind() {
+      if (!micReady || !micAnalyser || !soundDetectToggle.checked) return null;
+      if (Date.now() < ignoreSoundUntil) return null;
+
+      micAnalyser.getByteTimeDomainData(micTimeData);
+      let sum = 0;
+      for (let i = 0; i < micTimeData.length; i += 1) {
+        const v = (micTimeData[i] - 128) / 128;
+        sum += v * v;
+      }
+      const rms = Math.sqrt(sum / micTimeData.length);
+      ambientRms = ambientRms * 0.95 + rms * 0.05;
+      const gate = Math.max(ambientRms * sensitivityFactor, 0.05);
+      if (rms < gate) return null;
+
+      micAnalyser.getByteFrequencyData(micFreqData);
+      let weighted = 0;
+      let total = 0;
+      let peak = 0;
+      let peakIdx = 0;
+      for (let i = 1; i < micFreqData.length; i += 1) {
+        const mag = micFreqData[i];
+        weighted += i * mag;
+        total += mag;
+        if (mag > peak) {
+          peak = mag;
+          peakIdx = i;
+        }
+      }
+      if (total < 1) return null;
+
+      const binHz = audioCtx.sampleRate / micAnalyser.fftSize;
+      const centroidHz = (weighted / total) * binHz;
+      const peakHz = peakIdx * binHz;
+
+      if (centroidHz < 900 && peakHz < 1400) return 'dog';
+      if (centroidHz > 1800 || peakHz > 2400) return 'bird';
+      if (centroidHz >= 900 && centroidHz <= 2200) return 'speech';
+      return null;
+    }
+
+    async function loadModel() {
+      if (model) return model;
+      setStatus('加载识别模型中…');
+      model = await cocoSsd.load();
+      setStatus('模型加载完成');
+      return model;
+    }
+
+    function triggerInteraction(kind, source) {
+      const now = Date.now();
+      if (now - lastTrigger <= cooldownMs) return;
+      lastTrigger = now;
+      flashOnce();
+      playChirp();
+      showBadge(kind, source);
+      if (source === 'sound') {
+        const label = kind === 'dog' ? '狗叫声' : kind === 'bird' ? '鸟叫声' : '说话声';
+        setDetect(`检测到声音：${label}`);
+      }
+    }
+
+    async function detectLoop() {
+      if (!running) return;
+      try {
+        const predictions = await model.detect(video);
+        if (!running) return;
+        const hit = predictions.find(p =>
+          (p.class === 'dog' || p.class === 'bird') && p.score > 0.55
+        );
+        if (hit) {
+          setDetect(`检测到：${hit.class} (${(hit.score * 100).toFixed(0)}%)`);
+          videoWrap.classList.add('detected');
+          triggerInteraction(hit.class, 'vision');
+        } else {
+          const soundKind = analyzeVoiceKind();
+          if (soundKind) {
+            triggerInteraction(soundKind, 'sound');
+          } else {
+            setDetect('未检测');
+          }
+          videoWrap.classList.remove('detected');
+        }
+      } catch (err) {
+        if (running) {
+          setStatus('识别异常：' + (err.message || '未知错误'));
+        }
+      }
+      if (running) {
+        detectRafId = requestAnimationFrame(detectLoop);
+      }
+    }
+
+    async function start() {
+      if (running) return;
+      running = true;
+      try {
+        await initAudio();
+        await setupCamera();
+        await loadModel();
+        let micMsg = '';
+        try {
+          await setupMicInput();
+        } catch (micErr) {
+          micMsg = micErr && micErr.message ? micErr.message : '麦克风不可用';
+          micReady = false;
+        }
+        setStatus(micMsg ? `识别中（仅画面）：${micMsg}` : '识别中（画面 + 声音）…');
+        detectLoop();
+      } catch (err) {
+        running = false;
+        setStatus('启动失败：' + err.message);
+      }
+    }
+
+    function stop() {
+      running = false;
+      if (detectRafId !== null) {
+        cancelAnimationFrame(detectRafId);
+        detectRafId = null;
+      }
+      setStatus('已停止');
+      setDetect('未检测');
+      videoWrap.classList.remove('detected');
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+      }
+      if (micStream) {
+        micStream.getTracks().forEach(t => t.stop());
+        micStream = null;
+      }
+      if (micSource) {
+        micSource.disconnect();
+        micSource = null;
+      }
+      if (micAnalyser) {
+        micAnalyser.disconnect();
+        micAnalyser = null;
+      }
+      micReady = false;
+      ambientRms = 0.02;
+      video.srcObject = null;
+    }
+
+    startBtn.addEventListener('click', start);
+    stopBtn.addEventListener('click', stop);
+
+    audioFile.addEventListener('change', () => {
+      const file = audioFile.files && audioFile.files[0];
+      if (!file) {
+        audioName.textContent = '未选择音频，默认哔声';
+        if (customAudioUrl) {
+          URL.revokeObjectURL(customAudioUrl);
+          customAudioUrl = '';
+        }
+        if (audioEl) audioEl.removeAttribute('src');
+        setPresetActive('none');
+        return;
+      }
+      if (customAudioUrl) {
+        URL.revokeObjectURL(customAudioUrl);
+      }
+      const url = URL.createObjectURL(file);
+      customAudioUrl = url;
+      if (audioEl) audioEl.src = url;
+      presetMode = 'none';
+      presetBird.classList.remove('active');
+      presetDog.classList.remove('active');
+      audioName.textContent = `已选择：${file.name}`;
+    });
+
+    audioVolume.addEventListener('input', () => {
+      oscVolume = Number(audioVolume.value);
+      if (audioEl) audioEl.volume = oscVolume;
+    });
+
+    soundSensitivity.addEventListener('input', () => {
+      applySensitivity(soundSensitivity.value, true);
+    });
+
+    previewBtn.addEventListener('click', async () => {
+      await initAudio();
+      playChirp();
+    });
+
+    function setPresetActive(mode) {
+      presetMode = mode;
+      if (mode === 'bird') {
+        presetBird.classList.add('active');
+        presetDog.classList.remove('active');
+        audioName.textContent = '已选择：鸟叫预设';
+      } else if (mode === 'dog') {
+        presetDog.classList.add('active');
+        presetBird.classList.remove('active');
+        audioName.textContent = '已选择：狗叫预设';
+      } else {
+        presetDog.classList.remove('active');
+        presetBird.classList.remove('active');
+        audioName.textContent = '未选择音频，默认哔声';
+      }
+      if (audioEl) audioEl.removeAttribute('src');
+      if (customAudioUrl) {
+        URL.revokeObjectURL(customAudioUrl);
+        customAudioUrl = '';
+      }
+      if (audioFile) audioFile.value = '';
+    }
+
+    presetBird.addEventListener('click', async () => {
+      await initAudio();
+      setPresetActive('bird');
+      playChirp();
+    });
+
+    presetDog.addEventListener('click', async () => {
+      await initAudio();
+      setPresetActive('dog');
+      playChirp();
+    });
+
+    function showBadge(kind, source) {
+      const existing = document.querySelector('.detect-badge');
+      if (existing) existing.remove();
+      const badge = document.createElement('span');
+      badge.className = 'detect-badge hot';
+      if (source === 'sound') {
+        badge.textContent = kind === 'dog' ? '听到狗叫' : kind === 'bird' ? '听到鸟叫' : '听到说话';
+      } else {
+        badge.textContent = kind === 'dog' ? '狗狗出现' : '鸟儿出现';
+      }
+      detectEl.appendChild(badge);
+      setTimeout(() => {
+        badge.classList.remove('hot');
+      }, 700);
+    }
+
+    // PWA install prompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'block';
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    });
+
+    // Service worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js');
+      });
+    }
+
+    const savedSensitivity = localStorage.getItem(sensitivityStorageKey);
+    if (savedSensitivity) {
+      applySensitivity(savedSensitivity, false);
+    } else {
+      applySensitivity(sensitivityFactor, false);
+    }
+
+    window.addEventListener('pagehide', stop);
+  </script>
+</body>
+</html>
