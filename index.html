@@ -1,265 +1,660 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="manifest" href="/manifest.webmanifest" />
-  <meta name="theme-color" content="#ff6a3d" />
-  <title>逗狗与鹦鹉互动</title>
-  <style>
-    :root {
-      --bg1: #f6f1e7;
-      --bg2: #e7efe9;
-      --ink: #1e1e1e;
-      --accent: #ff6a3d;
-      --accent-2: #2e7d6b;
-      --card: rgba(255, 255, 255, 0.8);
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link
+  href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Quicksand:wght@400;500;700&display=swap"
+  rel="stylesheet">
+<style>
+  :root {
+    --bg: #f8fafc;
+    --primary: #ff7e5f;
+    --primary-dark: #feb47b;
+    --secondary: #4facfe;
+    --secondary-dark: #00f2fe;
+    --accent: #6c5ce7;
+    --text: #1e293b;
+    --text-light: #64748b;
+    --card-bg: rgba(255, 255, 255, 0.8);
+    --glass-border: rgba(255, 255, 255, 0.4);
+    --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    --radius: 24px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Quicksand', sans-serif;
+    color: var(--text);
+    background: linear-gradient(135deg, #fdfcfb 0%, #e2d1c3 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255, 126, 95, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(79, 172, 254, 0.1) 0%, transparent 40%),
+      radial-gradient(circle at 50% 50%, rgba(108, 92, 231, 0.05) 0%, transparent 60%);
+    z-index: -1;
+    animation: ambient-drift 30s infinite alternate ease-in-out;
+  }
+
+  @keyframes ambient-drift {
+    0% {
+      transform: translate(0, 0) scale(1);
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif;
-      color: var(--ink);
-      background: radial-gradient(1200px 600px at 10% 10%, #fff7e0, transparent 60%),
-                  radial-gradient(900px 500px at 90% 20%, #e6fffb, transparent 60%),
-                  linear-gradient(160deg, var(--bg1), var(--bg2));
-      min-height: 100vh;
+
+    50% {
+      transform: translate(2%, 2%) scale(1.05);
     }
-    header {
-      padding: 20px 16px 0 16px;
-      text-align: center;
+
+    100% {
+      transform: translate(-1%, 3%) scale(1.1);
     }
-    h1 {
-      margin: 0;
-      font-size: clamp(22px, 4vw, 34px);
-      letter-spacing: 1px;
-    }
-    .sub {
-      margin: 6px 0 0;
-      font-size: clamp(12px, 2.5vw, 14px);
-      opacity: 0.75;
-    }
-    .wrap {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-      padding: 16px;
-      max-width: 980px;
-      margin: 0 auto 40px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid rgba(0,0,0,0.08);
-      border-radius: 16px;
-      padding: 14px;
-      backdrop-filter: blur(6px);
-      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-    }
-    .controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .controls .install {
-      grid-column: 1 / -1;
-      background: #1b1b1b;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-      display: none;
-    }
-    .controls button {
-      padding: 12px 10px;
-      font-size: 16px;
-      border-radius: 12px;
-      border: none;
-      background: var(--accent);
-      color: white;
-      font-weight: 600;
-      box-shadow: 0 8px 20px rgba(255, 106, 61, 0.3);
-      cursor: pointer;
-    }
-    .controls button.secondary {
-      background: var(--accent-2);
-      box-shadow: 0 8px 20px rgba(46, 125, 107, 0.25);
-    }
-    .toggles {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 10px;
-      font-size: 14px;
-    }
-    .toggles label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .audio-upload {
-      margin-top: 10px;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-      font-size: 14px;
-    }
-    .audio-upload input[type="file"] {
-      width: 100%;
-    }
-    .audio-name {
-      font-size: 12px;
-      opacity: 0.7;
-    }
-    .audio-presets {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .audio-presets button {
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid rgba(0,0,0,0.1);
-      background: #fff;
-      cursor: pointer;
-    }
-    .audio-presets button.active {
-      border-color: var(--accent);
-      box-shadow: 0 6px 14px rgba(255, 106, 61, 0.25);
-    }
-    .video-wrap {
-      position: relative;
-      overflow: hidden;
-      border-radius: 16px;
-      border: 1px solid rgba(0,0,0,0.08);
-      background: #111;
-    }
-    .video-wrap.detected {
-      animation: pulse 0.6s ease-out;
-      box-shadow: 0 0 0 3px rgba(255, 106, 61, 0.6), 0 0 22px rgba(255, 106, 61, 0.5);
-    }
-    video {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-    .overlay {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
+  }
+
+  header {
+    padding: 40px 20px 20px;
+    text-align: center;
+    position: relative;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: clamp(28px, 5vw, 42px);
+    background: linear-gradient(120deg, var(--primary), var(--accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+
+  .sub {
+    margin: 8px 0 0;
+    font-size: clamp(14px, 2vw, 16px);
+    color: var(--text-light);
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 24px;
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto 60px;
+    width: 100%;
+  }
+
+  .panel {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .panel-title {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+  }
+
+  .controls-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .btn {
+    padding: 14px 20px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 16px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: 'Outfit', sans-serif;
+  }
+
+  .btn-primary {
+    background: linear-gradient(45deg, var(--primary), var(--primary-dark));
+    color: white;
+    box-shadow: 0 8px 16px -4px rgba(255, 126, 95, 0.4);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 20px -4px rgba(255, 126, 95, 0.5);
+  }
+
+  .btn-secondary {
+    background: #f1f5f9;
+    color: var(--text);
+  }
+
+  .btn-secondary:hover {
+    background: #e2e8f0;
+  }
+
+  .btn-accent {
+    background: linear-gradient(45deg, var(--secondary), var(--secondary-dark));
+    color: white;
+    box-shadow: 0 8px 16px -4px rgba(79, 172, 254, 0.4);
+  }
+
+  .btn-dark {
+    background: #1e293b;
+    color: white;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .pet-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .mode-card {
+    padding: 20px 10px;
+    border-radius: 20px;
+    border: 2px solid transparent;
+    background: white;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  }
+
+  .mode-card.active {
+    border-color: var(--primary);
+    background: rgba(255, 126, 95, 0.05);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 20px -8px rgba(255, 126, 95, 0.2);
+  }
+
+  .mode-card .icon {
+    font-size: 32px;
+  }
+
+  .mode-card .label {
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .settings-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .setting-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+  }
+
+  .setting-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .input-group label {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-light);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    background: var(--primary);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid white;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  input[type="text"] {
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--primary);
+  }
+
+  .video-container {
+    position: relative;
+    aspect-ratio: 4/3;
+    background: #1e293b;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.5);
+  }
+
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 10;
+  }
+
+  .overlay.flash {
+    background: white;
+    animation: flash-anim 0.4s ease-out;
+  }
+
+  @keyframes flash-anim {
+    0% {
       opacity: 0;
-      background: radial-gradient(circle at center, rgba(255,255,255,0.85), rgba(255,255,255,0.05));
     }
-    .overlay.flash {
-      animation: flash 0.35s ease-out;
-    }
-    @keyframes flash {
-      0% { opacity: 0; }
-      30% { opacity: 1; }
-      100% { opacity: 0; }
-    }
-    @keyframes pulse {
-      0% { transform: scale(1); }
-      30% { transform: scale(1.01); }
-      100% { transform: scale(1); }
-    }
-    .status {
-      font-size: 13px;
+
+    20% {
       opacity: 0.8;
-      margin-top: 8px;
     }
-    .detect-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 8px;
-      border-radius: 999px;
-      font-size: 12px;
-      background: rgba(46, 125, 107, 0.15);
-      color: #1b5e52;
-      margin-left: 6px;
-      transform: translateY(-2px);
+
+    100% {
+      opacity: 0;
     }
-    .detect-badge.hot {
-      background: rgba(255, 106, 61, 0.2);
-      color: #b13b16;
-      animation: badge 0.6s ease-out;
+  }
+
+  .video-container.detected {
+    box-shadow: 0 0 0 4px var(--primary), 0 0 30px var(--primary);
+    animation: detected-pulse 1s infinite alternate;
+  }
+
+  @keyframes detected-pulse {
+    from {
+      transform: scale(1);
     }
-    @keyframes badge {
-      0% { transform: translateY(-2px) scale(0.95); }
-      60% { transform: translateY(-2px) scale(1.05); }
-      100% { transform: translateY(-2px) scale(1); }
+
+    to {
+      transform: scale(1.02);
     }
-    .gallery {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+  }
+
+  .status-badge {
+    padding: 8px 16px;
+    background: #f1f5f9;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #status {
+    margin-top: 10px;
+  }
+
+  #detect {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 20;
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    backdrop-filter: blur(4px);
+  }
+
+  .detect-badge {
+    background: var(--primary);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-left: 8px;
+    font-size: 11px;
+    display: inline-block;
+    font-family: 'Outfit', sans-serif;
+    box-shadow: 0 4px 8px rgba(255, 126, 95, 0.3);
+    animation: badge-pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes badge-pop {
+    0% {
+      transform: scale(0) translateY(10px);
+      opacity: 0;
     }
-    .gallery img {
-      width: 100%;
-      height: 120px;
-      object-fit: cover;
-      border-radius: 12px;
+
+    100% {
+      transform: scale(1) translateY(0);
+      opacity: 1;
     }
-    .hint {
-      font-size: 12px;
-      opacity: 0.7;
-      margin-top: 6px;
+  }
+
+  .gallery {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    scrollbar-width: thin;
+  }
+
+  .gallery::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  .gallery::-webkit-scrollbar-thumb {
+    background: #e2e8f0;
+    border-radius: 10px;
+  }
+
+  .gallery-item {
+    min-width: 140px;
+    height: 140px;
+    border-radius: 16px;
+    object-fit: cover;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  }
+
+  .audio-preset-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .preset-btn {
+    padding: 10px;
+    border-radius: 12px;
+    border: 1.5px solid #e2e8f0;
+    background: white;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+
+  .preset-btn.active {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: rgba(255, 126, 95, 0.05);
+  }
+
+  .voice-interactive {
+    background: #faf5ff;
+    border: 1px solid #e9d5ff;
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .hint-box {
+    font-size: 12px;
+    color: var(--text-light);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px;
+    background: #f8fafc;
+    border-radius: 12px;
+  }
+
+  @media (max-width: 850px) {
+    .main-grid {
+      grid-template-columns: 1fr;
     }
-    @media (max-width: 700px) {
-      .controls, .toggles { grid-template-columns: 1fr; }
-      .gallery { grid-template-columns: 1fr 1fr; }
-      .gallery img { height: 150px; }
+
+    header {
+      padding: 30px 16px 10px;
     }
-  </style>
+  }
+
+  /* Switch styling */
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #cbd5e1;
+    transition: .4s;
+    border-radius: 34px;
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+  }
+
+  input:checked+.slider {
+    background-color: var(--primary);
+  }
+
+  input:checked+.slider:before {
+    transform: translateX(20px);
+  }
+
+  #debugInfo {
+    padding: 20px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-light);
+    opacity: 0.6;
+  }
+</style>
 </head>
+
 <body>
   <header>
-    <h1>逗狗与鹦鹉互动台</h1>
-    <div class="sub">检测到宠物后自动发声或闪光（手机端友好）</div>
+    <h1>Pet Assistant</h1>
+    <p class="sub">让爱宠互动变得更智能、更有趣</p>
   </header>
 
-  <main class="wrap">
-    <section class="card">
-      <div class="controls">
-        <button id="startBtn">开始识别</button>
-        <button id="stopBtn" class="secondary">停止</button>
-        <button id="installBtn" class="install">安装到手机</button>
+  <main class="main-grid">
+    <!-- Left Column: Camera and Status -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>📸 监控与视觉</span>
       </div>
-      <div class="toggles">
-        <label><input id="audioToggle" type="checkbox" checked>启用音效</label>
-        <label><input id="flashToggle" type="checkbox" checked>启用闪光</label>
-        <label><input id="soundDetectToggle" type="checkbox" checked>启用声音触发</label>
-      </div>
-      <div class="audio-upload">
-        <label>自定义音频：<input id="audioFile" type="file" accept="audio/*" /></label>
-        <div class="audio-name" id="audioName">未选择音频，默认哔声</div>
-        <div class="audio-presets">
-          <button id="presetBird" type="button">鸟叫预设</button>
-          <button id="presetDog" type="button">狗叫预设</button>
-        </div>
-        <label>音量：<input id="audioVolume" type="range" min="0" max="1" step="0.01" value="0.6" /></label>
-        <label>声音灵敏度：<input id="soundSensitivity" type="range" min="0.8" max="2.8" step="0.1" value="2.2" /></label>
-        <div class="audio-name" id="soundSensitivityText">当前灵敏度：中（推荐）</div>
-        <button id="previewBtn" class="secondary" type="button">试听音效</button>
-      </div>
-      <div class="status" id="status">等待启动…</div>
-      <div class="hint">提示：需要允许相机和麦克风权限；检测画面或叫声/说话声都可触发互动。</div>
-    </section>
 
-    <section class="card">
-      <div class="video-wrap">
+      <div class="video-container" id="videoWrap">
         <video id="video" autoplay playsinline muted></video>
         <div id="flash" class="overlay"></div>
+        <div id="detect">未检测</div>
       </div>
-      <div class="status" id="detect">未检测</div>
-    </section>
 
-    <section class="card">
-      <div class="status">我的小伙伴</div>
-      <div class="gallery">
-        <img src="/IMG_20260211_120224.jpg" alt="鹦鹉1" />
-        <img src="/IMG_20260211_125924.jpg" alt="鹦鹉2" />
-        <img src="/IMG_20260211_125933.jpg" alt="狗狗" />
+      <div class="status-badge">
+        <span id="statusIcon">🟢</span>
+        <span id="status">准备绪，点击开始</span>
       </div>
-    </section>
+
+      <div class="controls-group">
+        <button id="startBtn" class="btn btn-primary">开始启动</button>
+        <button id="stopBtn" class="btn btn-secondary">停止识别</button>
+      </div>
+
+      <button id="installBtn" class="btn btn-dark" style="display:none; width:100%">安装到手机</button>
+
+      <div class="panel-title" style="margin-top:10px">
+        <span>🐾 我的小伙伴</span>
+      </div>
+      <div class="gallery">
+        <img src="/IMG_20260211_120224.jpg" class="gallery-item" alt="鹦鹉1" />
+        <img src="/IMG_20260211_125924.jpg" class="gallery-item" alt="鹦鹉2" />
+        <img src="/IMG_20260211_125933.jpg" class="gallery-item" alt="狗狗" />
+      </div>
+    </div>
+
+    <!-- Right Column: Interactive Controls -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>🎯 互动配置</span>
+      </div>
+
+      <div class="pet-selector">
+        <div id="modeDog" class="mode-card active">
+          <span class="icon">🐶</span>
+          <span class="label">逗狗狗</span>
+        </div>
+        <div id="modeBird" class="mode-card">
+          <span class="icon">🦜</span>
+          <span class="label">逗鹦鹉</span>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <div class="setting-item">
+          <div class="setting-label">🔊 启用互动音效</div>
+          <label class="switch">
+            <input id="audioToggle" type="checkbox" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="setting-item">
+          <div class="setting-label">✨ 开启闪屏交互</div>
+          <label class="switch">
+            <input id="flashToggle" type="checkbox" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="setting-item">
+          <div class="setting-label">🎙️ 声音联动触发</div>
+          <label class="switch">
+            <input id="soundDetectToggle" type="checkbox" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>🔊 交互音量</label>
+        <input id="audioVolume" type="range" min="0" max="1" step="0.01" value="0.6" />
+      </div>
+
+      <div class="input-group">
+        <label>🎤 声音灵敏度</label>
+        <input id="soundSensitivity" type="range" min="0.8" max="2.8" step="0.1" value="2.2" />
+        <div id="soundSensitivityText" style="font-size:12px; color:var(--text-light)">当前灵敏度：中（推荐）</div>
+      </div>
+
+      <div class="voice-interactive">
+        <div class="input-group">
+          <label>💬 语音回应内容</label>
+          <input id="voiceText" type="text" placeholder="例如：我在呢，乖宝贝..." value="哎，妈妈在呢" />
+        </div>
+      </div>
+
+      <div class="panel-title">
+        <span>🎵 音频预设</span>
+      </div>
+      <div class="audio-preset-group">
+        <button id="presetBird" class="preset-btn">🦜 鹦鹉鸣叫</button>
+        <button id="presetDog" class="preset-btn">🐶 狗狗汪汪</button>
+      </div>
+
+      <div class="input-group">
+        <label>📁 上传自定义音频</label>
+        <input id="audioFile" type="file" accept="audio/*" style="font-size:12px" />
+        <div id="audioName" style="font-size:12px; color:var(--text-light); margin-top:4px">未选择音频</div>
+      </div>
+
+      <div class="controls-group" style="margin-top:10px">
+        <button id="previewBtn" class="btn btn-secondary">🔊 测试音效</button>
+        <button id="testTriggerBtn" class="btn btn-accent">🚀 模拟触发</button>
+      </div>
+
+      <div class="hint-box">
+        <span>💡</span>
+        <span>建议在静音环境或使用外放。检测到画面移动或特定声音（如叫声、人声）将立即触发互动。</span>
+      </div>
+    </div>
   </main>
+
+  <div id="debugInfo">
+    Debug: SecureContext=<span id="sc-val">?</span>, MediaDevices=<span id="md-val">?</span>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.2"></script>
@@ -271,7 +666,7 @@
     const detectEl = document.getElementById('detect');
     const video = document.getElementById('video');
     const flash = document.getElementById('flash');
-    const videoWrap = document.querySelector('.video-wrap');
+    const videoWrap = document.getElementById('videoWrap');
     const audioToggle = document.getElementById('audioToggle');
     const flashToggle = document.getElementById('flashToggle');
     const soundDetectToggle = document.getElementById('soundDetectToggle');
@@ -306,8 +701,31 @@
     let ignoreSoundUntil = 0;
     const sensitivityStorageKey = 'petplay_sound_sensitivity';
     let sensitivityFactor = 2.2;
+    const modeDog = document.getElementById('modeDog');
+    const modeBird = document.getElementById('modeBird');
+    let targetPet = 'dog';
 
-    function setStatus(text) { statusEl.textContent = text; }
+    let motionCanvas = document.createElement('canvas');
+    let motionCtx = motionCanvas.getContext('2d', { willReadFrequently: true });
+    let prevFrameData = null;
+    let motionThreshold = 25; // Default sensitivity for motion
+    let lastBox = null;
+    const voiceText = document.getElementById('voiceText');
+
+
+    function setStatus(text) {
+      statusEl.textContent = text;
+      const iconEl = document.getElementById('statusIcon');
+      if (text.includes('启动失败') || text.includes('异常')) {
+        iconEl.textContent = '🔴';
+      } else if (text.includes('识别中') || text.includes('完成')) {
+        iconEl.textContent = '🟢';
+      } else if (text.includes('准备') || text.includes('加载')) {
+        iconEl.textContent = '🟡';
+      } else {
+        iconEl.textContent = '⚪';
+      }
+    }
     function setDetect(text) { detectEl.textContent = text; }
 
     function sensitivityLabel(value) {
@@ -367,6 +785,31 @@
       o1.connect(g1).connect(audioCtx.destination);
       o1.start(now);
       o1.stop(now + 0.2);
+    }
+
+    function speakText(text) {
+      if (!window.speechSynthesis) return;
+      // Stop any current speech to avoid overlap
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'zh-CN';
+      utterance.rate = 1.0;
+      utterance.pitch = 1.1; // Slightly higher pitch for "Mama" feel
+      utterance.volume = oscVolume;
+
+      utterance.onstart = () => {
+        // 语音开始时，让声音检测进入更长的“静默期”，防止循环触发
+        ignoreSoundUntil = Date.now() + 10000;
+      };
+      utterance.onend = () => {
+        // 播报结束后，再多等 1 秒确保环境安静
+        ignoreSoundUntil = Date.now() + 1500;
+      };
+      utterance.onerror = () => {
+        ignoreSoundUntil = Date.now() + 500;
+      };
+
+      window.speechSynthesis.speak(utterance);
     }
 
     function playBirdPreset() {
@@ -430,24 +873,55 @@
       barkAt(now + 0.2);
     }
 
-    function flashOnce() {
+    function flashOnce(isSlow = false) {
       if (!flashToggle.checked) return;
-      flash.classList.remove('flash');
+      flash.classList.remove('flash', 'slow-flash');
       void flash.offsetWidth;
-      flash.classList.add('flash');
+      if (isSlow) {
+        flash.classList.add('slow-flash');
+        setTimeout(() => flash.classList.remove('slow-flash'), 4000); // 持续闪烁两轮
+      } else {
+        flash.classList.add('flash');
+      }
     }
 
     async function setupCamera() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        throw new Error('当前浏览器不支持相机能力');
+        if (!window.isSecureContext) {
+          throw new Error('环境不安全：请使用 HTTPS 访问或在 localhost 测试。');
+        }
+        throw new Error('当前浏览器不支持相机 API');
       }
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' },
+
+      const constraints = {
+        video: {
+          facingMode: { ideal: 'environment' },
+          width: { ideal: 640 },
+          height: { ideal: 480 }
+        },
         audio: false
-      });
+      };
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
+      } catch (e) {
+        console.warn('无法获取后置摄像头，尝试默认摄像头:', e);
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      }
+
       video.srcObject = stream;
-      return new Promise(resolve => {
-        video.onloadedmetadata = () => resolve();
+
+      return new Promise((resolve, reject) => {
+        video.onloadedmetadata = async () => {
+          try {
+            await video.play();
+            resolve();
+          } catch (err) {
+            reject(new Error('摄像头播放失败: ' + err.message));
+          }
+        };
+        // 10秒超时处理
+        setTimeout(() => reject(new Error('相机启动超时')), 10000);
       });
     }
 
@@ -528,10 +1002,29 @@
 
     function triggerInteraction(kind, source) {
       const now = Date.now();
-      if (now - lastTrigger <= cooldownMs) return;
+      // 如果正在说话，或者不到冷却时间，则拒绝触发
+      if ((window.speechSynthesis && window.speechSynthesis.speaking) || (now - lastTrigger <= cooldownMs)) {
+        return;
+      }
+
       lastTrigger = now;
-      flashOnce();
-      playChirp();
+
+      // 处理狗狗移动的特殊互动：慢闪烁 + 用户录音/语音
+      const isDogAction = (kind === 'dog' && source === 'vision');
+      flashOnce(isDogAction);
+
+      // 优先顺序：1. 自定义上传/录音音频 -> 2. 语音文字框 -> 3. 预设/哔声
+      if (audioEl && audioEl.src && audioEl.src.length > 0) {
+        ignoreSoundUntil = Date.now() + 2000;
+        audioEl.currentTime = 0;
+        audioEl.volume = oscVolume;
+        audioEl.play().catch(e => console.warn('音频播放失败', e));
+      } else if (voiceText.value.trim()) {
+        speakText(voiceText.value.trim());
+      } else {
+        playChirp();
+      }
+
       showBadge(kind, source);
       if (source === 'sound') {
         const label = kind === 'dog' ? '狗叫声' : kind === 'bird' ? '鸟叫声' : '说话声';
@@ -544,19 +1037,42 @@
       try {
         const predictions = await model.detect(video);
         if (!running) return;
-        const hit = predictions.find(p =>
-          (p.class === 'dog' || p.class === 'bird') && p.score > 0.55
-        );
+
+        const hit = predictions.find(p => p.class === targetPet && p.score > 0.55);
+
         if (hit) {
-          setDetect(`检测到：${hit.class} (${(hit.score * 100).toFixed(0)}%)`);
+          setDetect(`看到：${hit.class === 'dog' ? '狗狗' : '鹦鹉'} (${(hit.score * 100).toFixed(0)}%)`);
           videoWrap.classList.add('detected');
-          triggerInteraction(hit.class, 'vision');
+
+          // 核心提升：动静检测
+          // 比较当前物体位置与上次位置，或者图像差异
+          const currentBox = hit.bbox; // [x, y, width, height]
+          let moved = false;
+          if (lastBox) {
+            const dx = Math.abs(currentBox[0] - lastBox[0]);
+            const dy = Math.abs(currentBox[1] - lastBox[1]);
+            const dw = Math.abs(currentBox[2] - lastBox[2]);
+            const dh = Math.abs(currentBox[3] - lastBox[3]);
+            // 如果坐标变化超过 5% 或者 大小变化，认为在动
+            if (dx > video.videoWidth * 0.05 || dy > video.videoHeight * 0.05 || dw > currentBox[2] * 0.1) {
+              moved = true;
+            }
+          } else {
+            moved = true; // 第一次看到算动
+          }
+          lastBox = currentBox;
+
+          // 也可以结合像素检测
+          if (moved) {
+            triggerInteraction(hit.class, 'vision');
+          }
         } else {
+          lastBox = null;
           const soundKind = analyzeVoiceKind();
-          if (soundKind) {
+          if (soundKind && (soundKind === targetPet || soundKind === 'speech')) {
             triggerInteraction(soundKind, 'sound');
           } else {
-            setDetect('未检测');
+            setDetect('待命中...');
           }
           videoWrap.classList.remove('detected');
         }
@@ -573,22 +1089,28 @@
     async function start() {
       if (running) return;
       running = true;
+      setStatus('准备中...');
       try {
-        await initAudio();
-        await setupCamera();
-        await loadModel();
-        let micMsg = '';
+        setStatus('正在开启麦克风...');
         try {
           await setupMicInput();
         } catch (micErr) {
-          micMsg = micErr && micErr.message ? micErr.message : '麦克风不可用';
-          micReady = false;
+          console.warn('麦克风初始化失败:', micErr);
         }
-        setStatus(micMsg ? `识别中（仅画面）：${micMsg}` : '识别中（画面 + 声音）…');
+
+        setStatus('正在请求权限并开启相机...');
+        await setupCamera();
+
+        setStatus('正在加载 AI 分析模型 (约 3MB)...');
+        await loadModel();
+
+        setStatus('识别识别中 (画面 + 声音) ...');
         detectLoop();
       } catch (err) {
         running = false;
-        setStatus('启动失败：' + err.message);
+        setStatus('启动失败: ' + err.message);
+        console.error('Start error:', err);
+        alert('启动失败：' + err.message); // 弹窗提醒，方便手机调试
       }
     }
 
@@ -702,16 +1224,13 @@
       const existing = document.querySelector('.detect-badge');
       if (existing) existing.remove();
       const badge = document.createElement('span');
-      badge.className = 'detect-badge hot';
+      badge.className = 'detect-badge';
       if (source === 'sound') {
         badge.textContent = kind === 'dog' ? '听到狗叫' : kind === 'bird' ? '听到鸟叫' : '听到说话';
       } else {
         badge.textContent = kind === 'dog' ? '狗狗出现' : '鸟儿出现';
       }
       detectEl.appendChild(badge);
-      setTimeout(() => {
-        badge.classList.remove('hot');
-      }, 700);
     }
 
     // PWA install prompt
@@ -736,6 +1255,15 @@
       });
     }
 
+    const testTriggerBtn = document.getElementById('testTriggerBtn');
+    testTriggerBtn.addEventListener('click', () => {
+      triggerInteraction(targetPet, 'manual');
+    });
+
+    // 诊断信息
+    document.getElementById('sc-val').textContent = window.isSecureContext ? 'Yes' : 'No';
+    document.getElementById('md-val').textContent = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? 'Yes' : 'No';
+
     const savedSensitivity = localStorage.getItem(sensitivityStorageKey);
     if (savedSensitivity) {
       applySensitivity(savedSensitivity, false);
@@ -743,7 +1271,22 @@
       applySensitivity(sensitivityFactor, false);
     }
 
+    modeDog.addEventListener('click', () => {
+      targetPet = 'dog';
+      modeDog.classList.add('active');
+      modeBird.classList.remove('active');
+      setPresetActive('dog');
+    });
+
+    modeBird.addEventListener('click', () => {
+      targetPet = 'bird';
+      modeBird.classList.add('active');
+      modeDog.classList.remove('active');
+      setPresetActive('bird');
+    });
+
     window.addEventListener('pagehide', stop);
   </script>
 </body>
+
 </html>
